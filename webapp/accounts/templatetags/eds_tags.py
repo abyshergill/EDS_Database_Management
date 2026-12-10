@@ -1,4 +1,6 @@
 from django import template
+from django.contrib.staticfiles import finders
+from django.templatetags.static import static
 
 from accounts.decorators import is_app_admin
 
@@ -31,3 +33,14 @@ def query_with(context, **kwargs):
     for key, value in kwargs.items():
         params[key] = value
     return params.urlencode()
+
+
+@register.simple_tag
+def static_v(path):
+    """Static URL with a ?v=<mtime> suffix so browsers reload the file after it changes."""
+    url = static(path)
+    found = finders.find(path)
+    if found:
+        import os
+        url += "?v=%d" % int(os.path.getmtime(found))
+    return url

@@ -10,6 +10,8 @@
         var t = localStorage.getItem("eds-theme") ||
           (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
         document.documentElement.setAttribute("data-bs-theme", t);
+        if (localStorage.getItem("eds-sidebar") === "collapsed")
+          document.documentElement.classList.add("sidebar-collapsed");
       } catch (e) {}
     })();
   </script>
@@ -17,7 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <link href="{% static 'css/app.css' %}" rel="stylesheet">
+  <link href="{% static_v 'css/app.css' %}" rel="stylesheet">
   {% block head %}{% endblock %}
 </head>
 <body>
@@ -48,7 +50,7 @@
       <div class="d-flex align-items-center gap-2 px-2 mb-2">
         <span class="avatar">{{ user.get_username|first }}</span>
         <div class="lh-sm overflow-hidden">
-          <div class="text-white fw-semibold text-truncate">{{ user.get_full_name|default:user.get_username }}</div>
+          <div class="sidebar-user-name fw-semibold text-truncate">{{ user.get_full_name|default:user.get_username }}</div>
           <small>{% if user|is_admin %}Administrator{% else %}User{% endif %}</small>
         </div>
       </div>
@@ -65,7 +67,7 @@
   <div class="main">
     <header class="topbar">
       <div class="d-flex align-items-center gap-3">
-        <button class="btn btn-light btn-icon d-lg-none" type="button" onclick="document.getElementById('sidebar').classList.toggle('show')" aria-label="Menu"><i class="bi bi-list"></i></button>
+        <button class="btn btn-outline-secondary btn-icon" type="button" id="sidebarToggle" title="Show/hide sidebar" aria-label="Toggle sidebar" aria-controls="sidebar"><i class="bi bi-layout-sidebar"></i></button>
         <div>
           <h1 class="page-title">{% block page_title %}{% endblock %}</h1>
           <p class="page-subtitle">{% block page_subtitle %}{% endblock %}</p>
@@ -112,6 +114,27 @@
       try { localStorage.setItem("eds-theme", next); } catch (e) {}
       icon();
     });
+    // Sidebar show/hide: collapses on desktop (remembered), slides over on mobile
+    var sbBtn = document.getElementById("sidebarToggle");
+    var sidebar = document.getElementById("sidebar");
+    var desktop = window.matchMedia("(min-width: 992px)");
+    if (sbBtn && sidebar) {
+      sbBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (desktop.matches) {
+          var collapsed = document.documentElement.classList.toggle("sidebar-collapsed");
+          try { localStorage.setItem("eds-sidebar", collapsed ? "collapsed" : "open"); } catch (err) {}
+        } else {
+          sidebar.classList.toggle("show");
+        }
+      });
+      document.addEventListener("click", function (e) {
+        if (sidebar.classList.contains("show") && !sidebar.contains(e.target)) sidebar.classList.remove("show");
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") sidebar.classList.remove("show");
+      });
+    }
     // Auto-dismiss toasts
     setTimeout(function () {
       document.querySelectorAll(".toast-stack .alert").forEach(function (el) {
