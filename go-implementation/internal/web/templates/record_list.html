@@ -1,0 +1,93 @@
+{{define "title"}}Records{{end}}
+{{define "page_title"}}EDS Records{{end}}
+{{define "page_subtitle"}}Browse, search and manage analysis entries{{end}}
+{{define "actions"}}<a class="btn btn-primary" href="/records/new/"><i class="bi bi-plus-lg"></i><span class="d-none d-sm-inline"> New record</span></a>{{end}}
+{{define "content"}}
+{{$d := .Data}}
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3"><div class="card-soft stat-card">
+    <div class="stat-icon tint-indigo"><i class="bi bi-database"></i></div>
+    <div><div class="stat-value">{{intcomma $d.Stats.Total}}</div><div class="stat-label">Total records</div></div>
+  </div></div>
+  <div class="col-sm-6 col-xl-3"><div class="card-soft stat-card">
+    <div class="stat-icon tint-cyan"><i class="bi bi-calendar-plus"></i></div>
+    <div><div class="stat-value">{{intcomma $d.Stats.ThisWeek}}</div><div class="stat-label">Added this week</div></div>
+  </div></div>
+  <div class="col-sm-6 col-xl-3"><div class="card-soft stat-card">
+    <div class="stat-icon tint-emerald"><i class="bi bi-images"></i></div>
+    <div><div class="stat-value">{{intcomma $d.Stats.WithImages}}</div><div class="stat-label">Records with images</div></div>
+  </div></div>
+  <div class="col-sm-6 col-xl-3"><div class="card-soft stat-card">
+    <div class="stat-icon tint-amber"><i class="bi bi-activity"></i></div>
+    <div><div class="stat-value">{{intcomma $d.Stats.ChangesWeek}}</div><div class="stat-label">Changes this week</div></div>
+  </div></div>
+</div>
+
+<div class="card-soft">
+  <div class="card-header-soft flex-wrap">
+    <form method="get" class="d-flex gap-2 flex-grow-1" style="max-width: 520px;">
+      <div class="search-input flex-grow-1">
+        <i class="bi bi-search"></i>
+        <input class="form-control" type="search" name="q" value="{{$d.Query}}" placeholder="Search component or remarks…" aria-label="Search">
+      </div>
+      <button class="btn btn-primary" type="submit">Search</button>
+      {{if $d.Query}}<a class="btn btn-light" href="/records/">Clear</a>{{end}}
+    </form>
+    <small class="text-muted-2">{{$d.Page.Count}} result{{plural $d.Page.Count}}</small>
+  </div>
+
+  {{if $d.Records}}
+  <div class="table-responsive">
+    <table class="table table-modern">
+      <thead>
+        <tr><th>#</th><th>Images</th><th>Component</th><th>Remark</th><th>Created by</th><th>Last modified</th><th class="text-end">Actions</th></tr>
+      </thead>
+      <tbody>
+      {{range $d.Records}}
+        <tr class="row-link" data-href="/records/{{.ID}}/">
+          <td class="text-muted-2">{{.ID}}</td>
+          <td>
+            <div class="d-flex gap-1">
+              {{if .VHXImage}}<img class="thumb" src="/records/{{.ID}}/image/vhx/" alt="VHX" loading="lazy">{{else}}<span class="thumb thumb-empty" title="No VHX image"><i class="bi bi-image"></i></span>{{end}}
+              {{if .EDSImage}}<img class="thumb" src="/records/{{.ID}}/image/eds/" alt="EDS" loading="lazy">{{else}}<span class="thumb thumb-empty" title="No EDS image"><i class="bi bi-bar-chart"></i></span>{{end}}
+            </div>
+          </td>
+          <td class="fw-semibold">{{.Component}}</td>
+          <td><div class="truncate text-muted-2">{{orDefault "—" .Remark}}</div></td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <span class="avatar avatar-sm">{{initial (orDefault "?" .CreatedByName)}}</span>
+              <span>{{orDefault "(deleted user)" .CreatedByName}}</span>
+            </div>
+          </td>
+          <td class="text-muted-2" title="{{isodate .ModifiedAt}}">{{naturaltime .ModifiedAt}}</td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-light btn-icon" href="/records/{{.ID}}/" title="View"><i class="bi bi-eye"></i></a>
+            <a class="btn btn-light btn-icon" href="/records/{{.ID}}/edit/" title="Edit"><i class="bi bi-pencil"></i></a>
+            <button class="btn btn-light btn-icon text-danger" type="button" title="Delete"
+                    data-bs-toggle="modal" data-bs-target="#deleteModal"
+                    data-action="/records/{{.ID}}/delete/" data-name="{{.Component}}"><i class="bi bi-trash"></i></button>
+          </td>
+        </tr>
+      {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{template "pagination" (dict "Page" $d.Page "Query" .Query)}}
+  {{else}}
+  <div class="empty-state">
+    <i class="bi bi-inboxes"></i>
+    {{if $d.Query}}
+      <h5 class="mt-3">No records match “{{$d.Query}}”</h5>
+      <p>Try a different component name.</p>
+    {{else}}
+      <h5 class="mt-3">No records yet</h5>
+      <p>Create the first EDS record to get started.</p>
+      <a class="btn btn-primary" href="/records/new/"><i class="bi bi-plus-lg"></i> New record</a>
+    {{end}}
+  </div>
+  {{end}}
+</div>
+{{template "delete_modal" (dict "CSRF" .CSRF "Title" "Delete" "Icon" "trash" "Button" "Delete"
+   "Text" "The record and its images will be removed. The deletion is recorded in the history log.")}}
+{{end}}

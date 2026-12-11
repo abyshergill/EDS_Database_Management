@@ -1,0 +1,54 @@
+{{define "title"}}Activity log{{end}}
+{{define "page_title"}}Activity log{{end}}
+{{define "page_subtitle"}}Every create, update and delete across all records{{end}}
+{{define "content"}}
+{{$d := .Data}}
+<div class="row g-4">
+  <div class="col-xl-9">
+    <div class="card-soft">
+      <div class="card-header-soft">
+        <form method="get" class="row g-2 flex-grow-1 align-items-center">
+          <div class="col-md-4">
+            <div class="search-input"><i class="bi bi-search"></i>
+              <input class="form-control" name="q" value="{{$d.Filter.Component}}" placeholder="Component…" aria-label="Component">
+            </div>
+          </div>
+          <div class="col-md-3">
+            <input class="form-control" name="user" value="{{$d.Filter.User}}" placeholder="Username…" aria-label="Username">
+          </div>
+          <div class="col-md-3">
+            <select class="form-select" name="action" aria-label="Action">
+              <option value="">All actions</option>
+              {{range actions}}<option value="{{index . 0}}" {{if eq (index . 0) $d.Filter.Action}}selected{{end}}>{{index . 1}}</option>{{end}}
+            </select>
+          </div>
+          <div class="col-md-2 d-flex gap-2">
+            <button class="btn btn-primary w-100" type="submit">Filter</button>
+            {{if or $d.Filter.Component $d.Filter.User $d.Filter.Action}}<a class="btn btn-light" href="/records/activity/" title="Reset"><i class="bi bi-x-lg"></i></a>{{end}}
+          </div>
+        </form>
+      </div>
+      <div class="p-4">
+        {{template "history" (dict "Entries" $d.Entries "ShowComponent" true)}}
+      </div>
+      {{template "pagination" (dict "Page" $d.Page "Query" .Query)}}
+    </div>
+  </div>
+  <div class="col-xl-3">
+    <div class="card-soft">
+      <div class="card-header-soft"><span><i class="bi bi-trophy me-1 text-primary"></i> Most active users</span></div>
+      <ul class="list-group list-group-flush">
+        {{range $d.TopUsers}}
+        <li class="list-group-item bg-transparent d-flex align-items-center gap-2">
+          <span class="avatar avatar-sm">{{initial .Username}}</span>
+          <span class="flex-grow-1">{{.Username}}</span>
+          <span class="badge-soft badge-user">{{.N}}</span>
+        </li>
+        {{else}}
+        <li class="list-group-item bg-transparent text-muted-2">No activity yet.</li>
+        {{end}}
+      </ul>
+    </div>
+  </div>
+</div>
+{{end}}

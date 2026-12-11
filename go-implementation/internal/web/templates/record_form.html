@@ -1,0 +1,92 @@
+{{define "title"}}{{if .Data.IsNew}}New record{{else}}Edit {{.Data.Record.Component}}{{end}}{{end}}
+{{define "page_title"}}{{if .Data.IsNew}}New record{{else}}Edit record #{{.Data.Record.ID}}{{end}}{{end}}
+{{define "page_subtitle"}}{{if .Data.IsNew}}Add a component with its VHX and EDS images{{else}}Changes are recorded in the history log{{end}}{{end}}
+{{define "content"}}
+{{$f := .Data.Form}}{{$r := .Data.Record}}
+<form method="post" enctype="multipart/form-data" novalidate>
+  {{template "csrf" .CSRF}}
+  {{template "non_field_errors" $f.NonField}}
+  <div class="row g-4">
+    <div class="col-12">
+      <div class="card-soft p-4">
+        <label class="form-label" for="id_component">Component name <span class="text-danger">*</span></label>
+        <input class="form-control" type="text" name="component" id="id_component" value="{{index $f.Values "component"}}" maxlength="255" placeholder="e.g. Connector housing A12" required autofocus>
+        {{template "field_errors" (errs $f "component")}}
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card-soft p-4 h-100">
+        <h6 class="fw-bold mb-3"><i class="bi bi-camera text-primary me-1"></i> VHX image</h6>
+        <div class="dropzone mb-3" data-input="id_vhx_image">
+          {{if and $r $r.VHXImage}}<img class="preview" src="/records/{{$r.ID}}/image/vhx/" alt="Current VHX image"><div class="small text-muted-2 mt-2">Current image — choose a file to replace it</div>{{else}}<img class="preview d-none" alt=""><div class="small text-muted-2"><i class="bi bi-cloud-arrow-up fs-4 d-block"></i>Choose or drop an image</div>{{end}}
+        </div>
+        <input class="form-control" type="file" name="vhx_image" id="id_vhx_image" accept="image/*">
+        {{template "field_errors" (errs $f "vhx_image")}}
+        {{if and $r $r.VHXImage}}<div class="form-check mt-2"><input class="form-check-input" type="checkbox" name="remove_vhx_image" id="id_remove_vhx_image" {{if index $f.Checked "remove_vhx_image"}}checked{{end}}><label class="form-check-label small" for="id_remove_vhx_image">Remove current VHX image</label></div>{{end}}
+        <label class="form-label mt-3" for="id_vhx_remark">VHX remark</label>
+        <textarea class="form-control" name="vhx_remark" id="id_vhx_remark" rows="2" placeholder="Notes on the VHX image">{{index $f.Values "vhx_remark"}}</textarea>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card-soft p-4 h-100">
+        <h6 class="fw-bold mb-3"><i class="bi bi-bar-chart text-primary me-1"></i> EDS image</h6>
+        <div class="dropzone mb-3" data-input="id_eds_image">
+          {{if and $r $r.EDSImage}}<img class="preview" src="/records/{{$r.ID}}/image/eds/" alt="Current EDS image"><div class="small text-muted-2 mt-2">Current image — choose a file to replace it</div>{{else}}<img class="preview d-none" alt=""><div class="small text-muted-2"><i class="bi bi-cloud-arrow-up fs-4 d-block"></i>Choose or drop an image</div>{{end}}
+        </div>
+        <input class="form-control" type="file" name="eds_image" id="id_eds_image" accept="image/*">
+        {{template "field_errors" (errs $f "eds_image")}}
+        {{if and $r $r.EDSImage}}<div class="form-check mt-2"><input class="form-check-input" type="checkbox" name="remove_eds_image" id="id_remove_eds_image" {{if index $f.Checked "remove_eds_image"}}checked{{end}}><label class="form-check-label small" for="id_remove_eds_image">Remove current EDS image</label></div>{{end}}
+        <label class="form-label mt-3" for="id_eds_remark">EDS remark</label>
+        <textarea class="form-control" name="eds_remark" id="id_eds_remark" rows="2" placeholder="Notes on the EDS spectrum">{{index $f.Values "eds_remark"}}</textarea>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="card-soft p-4">
+        <label class="form-label" for="id_remark">Remark</label>
+        <textarea class="form-control" name="remark" id="id_remark" rows="3" placeholder="General remarks">{{index $f.Values "remark"}}</textarea>
+        <div class="d-flex gap-2 mt-4">
+          <button class="btn btn-primary px-4" type="submit"><i class="bi bi-check2"></i> {{if .Data.IsNew}}Save record{{else}}Save changes{{end}}</button>
+          <a class="btn btn-light" href="{{if .Data.IsNew}}/records/{{else}}/records/{{$r.ID}}/{{end}}">Cancel</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+{{end}}
+{{define "scripts"}}
+<script>
+  document.querySelectorAll(".dropzone").forEach(function (zone) {
+    var input = document.getElementById(zone.dataset.input);
+    if (!input) return;
+    var preview = zone.querySelector(".preview");
+    var caption = zone.querySelector("div");
+    function show(file) {
+      if (!file || !file.type.startsWith("image/")) return;
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        preview.src = e.target.result;
+        preview.classList.remove("d-none");
+        if (caption) caption.textContent = file.name;
+      };
+      reader.readAsDataURL(file);
+    }
+    zone.addEventListener("click", function () { input.click(); });
+    input.addEventListener("change", function () { show(input.files[0]); });
+    ["dragenter", "dragover"].forEach(function (ev) {
+      zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.add("drag"); });
+    });
+    ["dragleave", "drop"].forEach(function (ev) {
+      zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.remove("drag"); });
+    });
+    zone.addEventListener("drop", function (e) {
+      if (e.dataTransfer.files.length) {
+        input.files = e.dataTransfer.files;
+        show(input.files[0]);
+      }
+    });
+    zone.style.cursor = "pointer";
+  });
+</script>
+{{end}}

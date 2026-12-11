@@ -1,0 +1,92 @@
+{{define "title"}}{{.Data.Record.Component}}{{end}}
+{{define "page_title"}}{{.Data.Record.Component}}{{end}}
+{{define "page_subtitle"}}Record #{{.Data.Record.ID}} · created {{date .Data.Record.CreatedAt}} by {{orDefault "(deleted user)" .Data.Record.CreatedByName}}{{end}}
+{{define "actions"}}
+{{$r := .Data.Record}}
+<a class="btn btn-light" href="/records/"><i class="bi bi-arrow-left"></i><span class="d-none d-md-inline"> Back</span></a>
+<a class="btn btn-primary" href="/records/{{$r.ID}}/edit/"><i class="bi bi-pencil"></i><span class="d-none d-md-inline"> Edit</span></a>
+<button class="btn btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#deleteModal" title="Delete"
+        data-action="/records/{{$r.ID}}/delete/" data-name="{{$r.Component}}"><i class="bi bi-trash"></i></button>
+{{end}}
+{{define "content"}}
+{{$r := .Data.Record}}
+<div class="row g-4">
+  <div class="col-xl-8">
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="card-soft h-100">
+          <div class="card-header-soft"><span><i class="bi bi-camera me-1 text-primary"></i> VHX image</span>
+            {{if $r.VHXImage}}<a class="btn btn-sm btn-light" href="/records/{{$r.ID}}/image/vhx/?download=1"><i class="bi bi-download"></i> Download</a>{{end}}
+          </div>
+          <div class="p-3">
+            <div class="image-panel">
+              {{if $r.VHXImage}}<img src="/records/{{$r.ID}}/image/vhx/" alt="VHX image" data-bs-toggle="modal" data-bs-target="#zoomModal">
+              {{else}}<div class="image-empty"><i class="bi bi-image"></i>No VHX image</div>{{end}}
+            </div>
+            <div class="mt-3">
+              <div class="form-label mb-1">VHX remark</div>
+              <div class="text-muted-2" style="white-space: pre-wrap">{{orDefault "—" $r.VHXRemark}}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card-soft h-100">
+          <div class="card-header-soft"><span><i class="bi bi-bar-chart me-1 text-primary"></i> EDS image</span>
+            {{if $r.EDSImage}}<a class="btn btn-sm btn-light" href="/records/{{$r.ID}}/image/eds/?download=1"><i class="bi bi-download"></i> Download</a>{{end}}
+          </div>
+          <div class="p-3">
+            <div class="image-panel">
+              {{if $r.EDSImage}}<img src="/records/{{$r.ID}}/image/eds/" alt="EDS image" data-bs-toggle="modal" data-bs-target="#zoomModal">
+              {{else}}<div class="image-empty"><i class="bi bi-bar-chart"></i>No EDS image</div>{{end}}
+            </div>
+            <div class="mt-3">
+              <div class="form-label mb-1">EDS remark</div>
+              <div class="text-muted-2" style="white-space: pre-wrap">{{orDefault "—" $r.EDSRemark}}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12">
+        <div class="card-soft p-4">
+          <div class="form-label mb-1">Remark</div>
+          <div style="white-space: pre-wrap">{{orDefault "—" $r.Remark}}</div>
+          <hr class="my-3">
+          <div class="row text-muted-2 small g-2">
+            <div class="col-sm-6"><i class="bi bi-person-plus"></i> Created by <strong>{{orDefault "(deleted user)" $r.CreatedByName}}</strong> on {{date $r.CreatedAt}}</div>
+            <div class="col-sm-6"><i class="bi bi-pencil-square"></i> Last modified by <strong>{{orDefault "—" $r.ModifiedByName}}</strong> on {{date $r.ModifiedAt}}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-4">
+    <div class="card-soft">
+      <div class="card-header-soft"><span><i class="bi bi-clock-history me-1 text-primary"></i> Change history</span>
+        <span class="badge text-bg-light">{{len .Data.History}}</span>
+      </div>
+      <div class="p-3">
+        {{template "history" (dict "Entries" .Data.History "ShowComponent" false)}}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="zoomModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content bg-transparent border-0">
+      <img id="zoomImg" src="" alt="" class="img-fluid rounded-3 shadow">
+    </div>
+  </div>
+</div>
+{{template "delete_modal" (dict "CSRF" .CSRF "Title" "Delete" "Icon" "trash" "Button" "Delete"
+   "Text" "The record and its images will be removed. The deletion is recorded in the history log.")}}
+{{end}}
+{{define "scripts"}}
+<script>
+  document.getElementById("zoomModal").addEventListener("show.bs.modal", function (e) {
+    document.getElementById("zoomImg").src = e.relatedTarget.src;
+  });
+</script>
+{{end}}

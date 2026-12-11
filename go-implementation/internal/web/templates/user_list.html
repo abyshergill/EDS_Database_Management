@@ -1,0 +1,56 @@
+{{define "title"}}User accounts{{end}}
+{{define "page_title"}}User accounts{{end}}
+{{define "page_subtitle"}}Create accounts and manage access{{end}}
+{{define "actions"}}<a class="btn btn-primary" href="/users/new/"><i class="bi bi-person-plus"></i><span class="d-none d-sm-inline"> New account</span></a>{{end}}
+{{define "content"}}
+{{$me := .User}}
+<div class="card-soft">
+  <div class="card-header-soft">
+    <form method="get" class="d-flex gap-2 flex-grow-1" style="max-width: 420px;">
+      <div class="search-input flex-grow-1"><i class="bi bi-search"></i>
+        <input class="form-control" type="search" name="q" value="{{.Data.Query}}" placeholder="Search users…" aria-label="Search users">
+      </div>
+      <button class="btn btn-primary" type="submit">Search</button>
+    </form>
+    <small class="text-muted-2">{{.Data.Page.Count}} account{{plural .Data.Page.Count}}</small>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-modern">
+      <thead><tr><th>User</th><th>Role</th><th>Status</th><th>Records</th><th>Last login</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+      {{range .Data.Users}}
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <span class="avatar avatar-sm">{{initial .Username}}</span>
+              <div class="lh-sm">
+                <div class="fw-semibold">{{.Username}}{{if eq .ID $me.ID}} <span class="text-muted-2 small">(you)</span>{{end}}</div>
+                <small class="text-muted-2">{{orDefault (orDefault "—" .Email) .FullName}}</small>
+              </div>
+            </div>
+          </td>
+          <td>{{if .IsAdmin}}<span class="badge-soft badge-admin"><i class="bi bi-shield-check"></i> Admin</span>{{else}}<span class="badge-soft badge-user">User</span>{{end}}</td>
+          <td>{{if .IsActive}}<span class="badge-soft badge-create">Active</span>{{else}}<span class="badge-soft badge-inactive">Inactive</span>{{end}}{{if .MustChangePassword}} <span class="badge-soft badge-user" title="Must change password at next login"><i class="bi bi-key"></i> Initial password</span>{{end}}</td>
+          <td>{{.NRecords}}</td>
+          <td class="text-muted-2">{{naturaltime .LastLogin}}</td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-light btn-icon" href="/users/{{.ID}}/edit/" title="Edit"><i class="bi bi-pencil"></i></a>
+            <a class="btn btn-light btn-icon" href="/users/{{.ID}}/password/" title="Reset password"><i class="bi bi-key"></i></a>
+            {{if ne .ID $me.ID}}
+            <button class="btn btn-light btn-icon text-danger" type="button" title="Delete"
+                    data-bs-toggle="modal" data-bs-target="#deleteModal"
+                    data-action="/users/{{.ID}}/delete/" data-name="{{.Username}}"><i class="bi bi-trash"></i></button>
+            {{end}}
+          </td>
+        </tr>
+      {{else}}
+        <tr><td colspan="6" class="empty-state"><i class="bi bi-people"></i><div class="mt-2">No users found.</div></td></tr>
+      {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{template "pagination" (dict "Page" .Data.Page "Query" .Query)}}
+</div>
+{{template "delete_modal" (dict "CSRF" .CSRF "Title" "Delete account" "Icon" "person-x" "Button" "Delete account"
+   "Text" "Records and history entries made by this user are kept. Consider deactivating the account instead.")}}
+{{end}}

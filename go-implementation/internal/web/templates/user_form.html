@@ -1,0 +1,65 @@
+{{define "title"}}{{if .Data.IsNew}}New account{{else}}Edit {{.Data.Target.Username}}{{end}}{{end}}
+{{define "page_title"}}{{if .Data.IsNew}}New account{{else}}Edit account{{end}}{{end}}
+{{define "page_subtitle"}}{{if .Data.IsNew}}Only administrators can create accounts{{else}}{{.Data.Target.Username}}{{end}}{{end}}
+{{define "content"}}
+{{$f := .Data.Form}}
+<div class="row"><div class="col-lg-7 col-xl-6">
+  <div class="card-soft p-4">
+    <form method="post" novalidate>
+      {{template "csrf" .CSRF}}
+      {{template "non_field_errors" $f.NonField}}
+      <div class="mb-3">
+        <label class="form-label" for="id_username">Username</label>
+        <input class="form-control" type="text" name="username" id="id_username" value="{{index $f.Values "username"}}" maxlength="150" required autofocus>
+        {{template "field_errors" (errs $f "username")}}
+        <div class="form-text">Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only.</div>
+      </div>
+      <div class="row g-3">
+        <div class="col-sm-6 mb-3">
+          <label class="form-label" for="id_first_name">First name</label>
+          <input class="form-control" type="text" name="first_name" id="id_first_name" value="{{index $f.Values "first_name"}}" maxlength="150">
+          {{template "field_errors" (errs $f "first_name")}}
+        </div>
+        <div class="col-sm-6 mb-3">
+          <label class="form-label" for="id_last_name">Last name</label>
+          <input class="form-control" type="text" name="last_name" id="id_last_name" value="{{index $f.Values "last_name"}}" maxlength="150">
+          {{template "field_errors" (errs $f "last_name")}}
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="id_email">Email address</label>
+        <input class="form-control" type="email" name="email" id="id_email" value="{{index $f.Values "email"}}" maxlength="254">
+        {{template "field_errors" (errs $f "email")}}
+      </div>
+      <div class="form-check form-switch mb-3">
+        <input class="form-check-input" type="checkbox" name="is_admin" id="id_is_admin" {{if index $f.Checked "is_admin"}}checked{{end}}>
+        <label class="form-check-label fw-semibold" for="id_is_admin">Administrator</label>
+        <div class="form-text">Administrators can manage user accounts and view the full activity log.</div>
+      </div>
+      {{if .Data.IsNew}}
+      <div class="mb-3">
+        <label class="form-label" for="id_password1">Password</label>
+        <input class="form-control" type="password" name="password1" id="id_password1" autocomplete="new-password" required>
+        {{template "field_errors" (errs $f "password1")}}
+        <div class="form-text">At least 8 characters, not too common, not entirely numeric and not similar to the user's details.</div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="id_password2">Password confirmation</label>
+        <input class="form-control" type="password" name="password2" id="id_password2" autocomplete="new-password" required>
+        {{template "field_errors" (errs $f "password2")}}
+      </div>
+      {{else}}
+      <div class="form-check form-switch mb-3">
+        <input class="form-check-input" type="checkbox" name="is_active" id="id_is_active" {{if index $f.Checked "is_active"}}checked{{end}}>
+        <label class="form-check-label fw-semibold" for="id_is_active">Active</label>
+        <div class="form-text">Inactive users cannot log in. Prefer this over deleting accounts.</div>
+      </div>
+      {{end}}
+      <div class="d-flex gap-2 mt-4">
+        <button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i> {{if .Data.IsNew}}Create account{{else}}Save changes{{end}}</button>
+        <a class="btn btn-light" href="/users/">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div></div>
+{{end}}

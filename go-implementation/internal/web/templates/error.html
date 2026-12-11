@@ -1,0 +1,10 @@
+{{define "title"}}{{.Data.Title}}{{end}}
+{{define "page_title"}}{{.Data.Title}}{{end}}
+{{define "content"}}
+<div class="card-soft empty-state">
+  <i class="bi bi-{{.Data.Icon}}"></i>
+  <h5 class="mt-3">{{.Data.Heading}}</h5>
+  <p>{{.Data.Text}}</p>
+  <a class="btn btn-primary" href="/records/">Back to records</a>
+</div>
+{{end}}
